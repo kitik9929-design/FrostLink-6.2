@@ -1,0 +1,81 @@
+name: FrostLink Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2.1'
+
+      - name: Download Android VPN core
+        shell: pwsh
+        run: ./android/scripts/Download-AndroidCore.ps1
+
+      - name: Build APK
+        run: gradle --no-daemon -p android :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrostLink-Android-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  windows-installer:
+    name: Build Windows Installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18.20.8'
+
+      - name: Download Xray core
+        shell: pwsh
+        run: ./desktop/scripts/Download-Xray-Win7.ps1
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Run tests
+        working-directory: desktop
+        run: npm test
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run pack:win
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrostLink-Windows-Installer
+          path: desktop/dist/*.exe
+          if-no-files-found: error
