@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+ <ellipse cx="120" cy="94" rx="94" ry="47" transform="rotate(-25 120 94)" stroke="#86dce7" stroke-opacity=".3" stroke-width="1.3"/>
+ <ellipse cx="120" cy="94" rx="72" ry="34" transform="rotate(34 120 94)" stroke="#a99aff" stroke-opacity=".26"/>
+ <circle cx="119" cy="93" r="35" fill="#273b63" stroke="#9de8f2" stroke-opacity=".6"/>
+ <circle cx="119" cy="93" r="26" fill="#1b3152"/>
+ <path d="M119 70v46M96 93h46M103 77l32 32M135 77l-32 32" stroke="#baf3f4" stroke-width="3.5" stroke-linecap="round"/>
+ <circle cx="119" cy="93" r="6" fill="#efffff"/>
+ <circle cx="202" cy="60" r="4" fill="#f4d99a"/><circle cx="42" cy="120" r="3" fill="#9de8f2"/><circle cx="164" cy="142" r="2.5" fill="#a99aff"/>
+ <path d="M34 40v12m-6-6h12m151 74v10m-5-5h10M71 149v8m-4-4h8" stroke="#d8f8ff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>
+ <g fill="#a8dce8" fill-opacity=".55"><circle cx="68" cy="49" r="1.6"/><circle cx="185" cy="34" r="1.5"/><circle cx="212" cy="115" r="1.6"/><circle cx="88" cy="145" r="1.5"/></g>
+</svg>

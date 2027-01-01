@@ -1,0 +1,56 @@
+FROSTLINK 0.6.1 — БЫСТРЫЙ СТАРТ
+================================
+
+ВАЖНО
+Это исходный инженерный проект, а не уже собранный APK/EXE. В проекте есть нативные подключения Xray для Android и Windows, но APK и установщик нужно собрать отдельными инструментами. На реальном Hyundai Android TV 7 и Windows 7 x64 соединение ещё не проверялось.
+
+ЧТО УМЕЕТ ИСХОДНЫЙ ПРОЕКТ
+- Импорт ссылок VLESS, VMess, Trojan, Shadowsocks и SOCKS/SOCKS5.
+- Импорт обычного и Base64 списка профилей.
+- Загрузка и обновление подписки по HTTPS.
+- Android: VPN-служба VpnService + TUN + Xray через libv2ray.
+- Windows: Xray + локальные SOCKS5/HTTP-порты + системный прокси Windows.
+- QR: передача одного выбранного профиля с экрана ТВ/ПК на Android-телефон.
+
+ОГРАНИЧЕНИЯ
+- Windows-режим использует системный прокси, а не полный TUN для всех приложений.
+- QR переносит один профиль офлайн. Это не облачная синхронизация и не аккаунт устройств.
+- Hysteria2 и Shadowsocks plugin пока не поддерживаются.
+- Профили хранятся в локальном хранилище без отдельного шифрования.
+- QR и экспорт содержат секрет подключения. Не показывай их посторонним.
+- Нет kill-switch и подтверждённой защиты от DNS/IPv6 утечек.
+
+СБОРКА WINDOWS EXE (СОБИРАТЬ НА WINDOWS 10/11)
+1. Установи Node.js 20 и npm.
+2. Открой PowerShell в папке desktop.
+3. Выполни:
+   powershell -ExecutionPolicy Bypass -File .\scripts\Download-Xray-Win7.ps1
+   npm install
+   npm test
+   npm run pack:win
+4. Установщик будет в desktop\dist\.
+5. Сборка использует Electron 22 и официальный Xray Win7 x64. Фактическую совместимость установщика нужно проверить на Windows 7 x64.
+
+СБОРКА ANDROID APK
+1. Нужны Android Studio, JDK 17, Android SDK Platform 34 и Gradle 8.2.
+2. В PowerShell открой папку android и выполни:
+   powershell -ExecutionPolicy Bypass -File .\scripts\Download-AndroidCore.ps1
+3. Открой папку android как проект в Android Studio и собери app (debug APK).
+4. Установи APK на Android 7+ или Android TV и выдай разрешение VPN.
+5. Проверить запуск TUN, DNS, IPv4/IPv6 и работу телевизионного пульта нужно на самом устройстве.
+
+QR-ПЕРЕНОС
+1. На ТВ или ПК импортируй профиль.
+2. Открой «Устройства и QR» и нажми «Показать QR выбранного профиля».
+3. На Android-телефоне в FrostLink нажми «Сканировать QR».
+4. Телефон импортирует профиль. Код содержит пароль/UUID и должен оставаться приватным.
+
+ТЕСТЫ ИСХОДНОГО КОДА
+В корне проекта:
+  node --check app.js
+  node --check shared/xray.js
+  node --check desktop/main.js
+  node --check desktop/preload.js
+  node --test tests/*.test.js
+
+Проверка этих тестов не заменяет реальное подключение к серверу и испытание на целевых устройствах.

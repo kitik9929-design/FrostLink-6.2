@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.frostlink.client'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.frostlink.client'
+        minSdk 24
+        targetSdk 28
+        versionCode 7
+        versionName '0.6.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    sourceSets { main { jniLibs.srcDirs = ['libs'] } }
+    packagingOptions { jniLibs { useLegacyPackaging true } }
+}
+
+dependencies {
+    implementation files('libs/libv2ray.aar')
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+}
+
+tasks.register('verifyXrayAar') {
+    doLast {
+        def aar = file('libs/libv2ray.aar')
+        if (!aar.exists()) throw new GradleException('Run scripts/Download-AndroidCore.ps1 before building FrostLink.')
+    }
+}
+preBuild.dependsOn verifyXrayAar

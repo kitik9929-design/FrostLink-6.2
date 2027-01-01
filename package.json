@@ -1,0 +1,55 @@
+{
+  "name": "frostlink-desktop",
+  "version": "0.6.1",
+  "description": "FrostLink 0.6.1 desktop proxy client for Windows 7 x64 and newer",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win nsis --x64",
+    "test": "node -e \"const fs=require('fs');const cp=require('child_process');const files=fs.readdirSync('../tests').filter(f=>f.endsWith('.test.js')).map(f=>'../tests/'+f);const r=cp.spawnSync(process.execPath,['--test',...files],{stdio:'inherit'});process.exit(r.status===null?1:r.status)\""
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "23.6.0"
+  },
+  "build": {
+    "appId": "com.frostlink.client",
+    "productName": "FrostLink",
+    "asar": true,
+    "asarUnpack": [
+      "vendor/xray/**",
+      "scripts/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "ui/**",
+      "shared/**",
+      "vendor/xray/**",
+      "scripts/**",
+      "node_modules/qrcode/**",
+      "node_modules/dijkstrajs/**",
+      "node_modules/pngjs/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "requestedExecutionLevel": "asInvoker",
+      "artifactName": "FrostLink-${version}-Windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}
