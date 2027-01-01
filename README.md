@@ -1,19 +1,51 @@
-# FrostLink 0.6.1 Android / Android TV
+# FrostLink 0.6.1 — инженерная сборка
 
-This source targets Android 7.0+ (minSdk 24). It wraps the shared FrostLink interface in a WebView and uses Xray's Android `CoreController` from `libv2ray.aar` with Android `VpnService` and a TUN file descriptor.
+FrostLink — независимый клиент для собственных конфигураций Xray. Он не продаёт подписки и не предоставляет VPN-серверы: для подключения нужна конфигурация от доверенного провайдера.
 
-## Prepare and build
+## Что реализовано в исходниках
 
-1. Install Android Studio with Android SDK Platform 34 and a compatible JDK (17).
-2. Run PowerShell `./scripts/Download-AndroidCore.ps1` from this folder. The script downloads the official `2dust/AndroidLibXrayLite` release AAR and verifies SHA-256.
-3. Open this `android/` directory in Android Studio and build `app` (debug APK).
-4. Install on Android 7+ phone or Android TV. Grant the VPN permission when Android asks.
+- Общий парсер профилей VLESS, VMess, Trojan, Shadowsocks и SOCKS/SOCKS5; обычные и Base64-списки подписок.
+- Импорт и ручное обновление HTTPS-подписки, сообщения о строках, которые не удалось импортировать.
+- Android: нативная служба `VpnService`, интерфейс TUN IPv4/IPv6, запуск Xray через `libv2ray.aar`, уведомление о работе и остановка ядра.
+- Windows 7 x64: Electron 22, совместимый Xray-бинарник Win7, локальные SOCKS5/HTTP-входы и переключение системного прокси WinINet с резервированием и восстановлением прежних значений.
+- QR-перенос одного выбранного профиля с экрана Android TV/ПК на Android-телефон. Код содержит секрет доступа.
+- GitHub Actions для сборки APK и Windows-установщика; скачиваемые Xray-компоненты проверяются по закреплённым SHA-256.
+- 22 автоматических теста проходят; один интеграционный тест с бинарником Windows Xray пропускается в среде без этого бинарника и выполняется в Windows CI.
 
-The Android bridge initializes the gomobile runtime context before creating the controller. The application uses the TUN interface for Android system traffic. Its own application UID is excluded from the VPN route to prevent the Xray uplink from looping back into its own tunnel. The active physical interface is set on the Xray TUN inbound.
+## Честные ограничения
 
-## Notes
+- **Android / Android TV:** в исходниках есть нативная реализация TUN через `VpnService` и вызов Xray. Но APK не собран в этой среде, код не компилировался здесь с Android SDK и не запускался на Hyundai TV. Поэтому реальное VPN-соединение на твоём телевизоре пока не подтверждено.
+- **Windows 7 x64:** это клиент системного прокси, а не полный TUN для всего устройства. Браузеры и программы, которые используют настройки прокси Windows, смогут направлять трафик через Xray; приложения, игнорирующие WinINet, — нет. Защиту от утечек и работу всех приложений это не гарантирует.
+- **QR:** офлайн-перенос одного профиля, а не облачное сопряжение устройств или постоянная синхронизация.
+- Веб-предпросмотр управляет профилями, но сам по себе не создаёт VPN.
+- Hysteria2 и Shadowsocks plugin не поддерживаются этим Xray-адаптером. Неизвестные транспорты отклоняются, а не подменяются похожими.
+- Профили сейчас хранятся в localStorage без отдельного шифрования на уровне приложения. Экспорт/QR содержат пароль или UUID.
+- Нет реализованного kill-switch и нет подтверждённых DNS/IPv6 leak-тестов. Не используй эту инженерную сборку для чувствительного трафика.
 
-- The AAR is a native dependency; it is intentionally fetched separately rather than silently copied from an unverified mirror.
-- Android 7 / API 24 is the minimum supported target here. Devices with broken/old vendor WebView implementations may need a system WebView update.
-- The QR feature provides a one-way offline transfer of the selected profile: a TV or PC displays the QR, and the Android phone scans and imports it. It is not a live device-pairing service. The QR contains the profile access secret.
-- Subscription imports are HTTPS-only in the native Android bridge. Device testing is still required, especially on the Hyundai Android TV firmware and its Wi-Fi/Ethernet interface naming.
+## Сборка Android APK
+
+1. Нужны Android Studio, JDK 17, Android SDK Platform 34 и Gradle 8.2.
+2. В PowerShell перейди в `android` и выполни `powershell -ExecutionPolicy Bypass -File .\scripts\Download-AndroidCore.ps1`. Скрипт загружает официальный `libv2ray.aar` релиза `v26.12.31` и сверяет SHA-256.
+3. Открой каталог `android/` в Android Studio и собери `app` / `assembleDebug`.
+4. Установи APK на Android 7+ и дай разрешение на VPN. На ТВ отдельно проверь управление пультом, возобновление после сна, DNS, IPv4 и IPv6.
+
+## Сборка Windows установщика
+
+1. Собирать лучше на Windows 10/11 с Node.js 20 и npm. Упакованное приложение рассчитано на проверку под Windows 7 x64.
+2. В PowerShell перейди в `desktop` и запусти `powershell -ExecutionPolicy Bypass -File .\scripts\Download-Xray-Win7.ps1`. Скрипт загружает `Xray-win7-64.zip` и проверяет SHA-256.
+3. Выполни `npm install`, `npm test`, затем `npm run pack:win`. Установщик появится в `desktop/dist/`.
+4. Запусти FrostLink, импортируй профиль и нажми «Подключить». Программа сохраняет прежние пользовательские параметры прокси Windows и пытается восстановить их при отключении или следующем старте после неожиданного завершения.
+
+## Проверки исходников
+
+Из корня проекта:
+
+```sh
+node --check app.js
+node --check shared/xray.js
+node --check desktop/main.js
+node --check desktop/preload.js
+node --test tests/*.test.js
+```
+
+В этой среде проходит 20 тестов; дополнительный тест конфигурации официальным Xray CLI пропускается, пока Windows workflow не скачает целевой бинарник. Успешные тесты не означают, что реальный Xray-туннель уже прошёл проверку на устройстве. Выполни ручной план из `docs/TEST-PLAN.md` и не называй сборку готовой к релизу до прохождения всех пунктов.
